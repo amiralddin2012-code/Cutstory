@@ -59,6 +59,10 @@ class AppLocalizations {
   String get lightMode => _t('lightMode');
   String get developer => _t('developer');
   String get sendEmail => _t('sendEmail');
+  String get deleteFile => _t('deleteFile');
+  String get delete => _t('delete');
+  String get refresh => _t('refresh');
+  String get noOutputFiles => _t('noOutputFiles');
 
   String _t(String key) => _localizedValues[locale.languageCode]?[key] ??
       _localizedValues['en']![key]!;
@@ -84,6 +88,8 @@ class AppLocalizations {
       'noVideoSelected': 'No video selected', 'success': 'Operation completed successfully',
       'error': 'Something went wrong', 'openFolder': 'Open Folder',
       'darkMode': 'Dark Mode', 'lightMode': 'Light Mode', 'developer': 'Developer',
+      'deleteFile': 'Delete file?', 'delete': 'Delete', 'refresh': 'Refresh',
+      'noOutputFiles': 'No exported videos yet.',
     },
     'ar': {
       'appName': 'CutStory', 'tagline': 'مقسّم ومحرّر فيديو احترافي',
@@ -105,6 +111,8 @@ class AppLocalizations {
       'noVideoSelected': 'لم يتم اختيار فيديو', 'success': 'تمت العملية بنجاح',
       'error': 'حدث خطأ ما', 'openFolder': 'فتح المجلد',
       'darkMode': 'الوضع الليلي', 'lightMode': 'الوضع النهاري', 'developer': 'المطوّر',
+      'deleteFile': 'حذف الملف؟', 'delete': 'حذف', 'refresh': 'تحديث',
+      'noOutputFiles': 'لا توجد فيديوهات محفوظة حتى الآن.',
     },
     'fr': {
       'appName': 'CutStory', 'tagline': 'Découpeur & éditeur vidéo professionnel',
@@ -126,6 +134,8 @@ class AppLocalizations {
       'noVideoSelected': 'Aucune vidéo sélectionnée', 'success': 'Opération réussie',
       'error': 'Une erreur est survenue', 'openFolder': 'Ouvrir le dossier',
       'darkMode': 'Mode sombre', 'lightMode': 'Mode clair', 'developer': 'Développeur',
+      'deleteFile': 'Supprimer le fichier ?', 'delete': 'Supprimer', 'refresh': 'Actualiser',
+      'noOutputFiles': 'Aucune vidéo exportée pour le moment.',
     },
     'de': {
       'appName': 'CutStory', 'tagline': 'Professioneller Video-Splitter & Editor',
@@ -147,6 +157,8 @@ class AppLocalizations {
       'noVideoSelected': 'Kein Video ausgewählt', 'success': 'Vorgang erfolgreich',
       'error': 'Etwas ist schiefgelaufen', 'openFolder': 'Ordner öffnen',
       'darkMode': 'Dunkelmodus', 'lightMode': 'Hellmodus', 'developer': 'Entwickler',
+      'deleteFile': 'Datei löschen?', 'delete': 'Löschen', 'refresh': 'Aktualisieren',
+      'noOutputFiles': 'Noch keine Videos exportiert.',
     },
     'es': {
       'appName': 'CutStory', 'tagline': 'Divisor y editor de video profesional',
@@ -168,6 +180,8 @@ class AppLocalizations {
       'noVideoSelected': 'Ningún video seleccionado', 'success': 'Operación completada',
       'error': 'Algo salió mal', 'openFolder': 'Abrir carpeta',
       'darkMode': 'Modo oscuro', 'lightMode': 'Modo claro', 'developer': 'Desarrollador',
+      'deleteFile': '¿Eliminar archivo?', 'delete': 'Eliminar', 'refresh': 'Actualizar',
+      'noOutputFiles': 'Aún no hay videos exportados.'
     },
   };
 }
