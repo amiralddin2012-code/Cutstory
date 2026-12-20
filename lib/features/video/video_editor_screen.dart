@@ -139,6 +139,9 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final state = context.watch<AppState>();
+    final durationMs = _videoDuration.inMilliseconds.toDouble().clamp(1.0, double.infinity).toDouble();
+    final trimStartMax = (_trimEnd.inMilliseconds - 1).toDouble().clamp(1.0, durationMs).toDouble();
+    final trimEndMin = (_trimStart.inMilliseconds + 1).toDouble().clamp(0.0, durationMs).toDouble();
     final isMerge = widget.mode == EditorMode.merge;
     return Scaffold(
       appBar: AppBar(
@@ -198,7 +201,7 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
                                 child: Slider(
                                   value: _trimStart.inMilliseconds.toDouble(),
                                   min: 0,
-                                  max: _trimEnd.inMilliseconds.toDouble().clamp(1, _videoDuration.inMilliseconds.toDouble()),
+                                  max: trimStartMax,
                                   onChanged: (v) => setState(() {
                                     _trimStart = Duration(milliseconds: v.round());
                                     _controller?.seekTo(_trimStart);
@@ -213,15 +216,9 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
                               const Icon(Icons.skip_next_rounded, size: 18),
                               Expanded(
                                 child: Slider(
-                                  value: _trimEnd.inMilliseconds.toDouble().clamp(
-                                    _trimStart.inMilliseconds.toDouble() + 1,
-                                    _videoDuration.inMilliseconds.toDouble().clamp(1, double.infinity),
-                                  ),
-                                  min: (_trimStart.inMilliseconds + 1).toDouble(),
-                                  max: _videoDuration.inMilliseconds.toDouble().clamp(
-                                    (_trimStart.inMilliseconds + 1).toDouble(),
-                                    double.infinity,
-                                  ),
+                                  value: _trimEnd.inMilliseconds.toDouble().clamp(trimEndMin, durationMs).toDouble(),
+                                  min: trimEndMin,
+                                  max: durationMs,
                                   onChanged: (v) => setState(() =>
                                       _trimEnd = Duration(milliseconds: v.round())),
                                 ),
