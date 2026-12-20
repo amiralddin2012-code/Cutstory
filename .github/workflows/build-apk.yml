@@ -79,7 +79,7 @@ jobs:
           print("Configured AGP 8.6.1, Gradle 8.7, compileSdk 35 and targetSdk 35")
           PY
           set +o pipefail
-          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
           set -o pipefail
 
       - name: Configure Android minimum SDK
@@ -121,6 +121,15 @@ jobs:
                       }
                   }
               }
+          }
+          EOF
+
+      - name: Add FFmpegKit SmartException runtime dependency
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          dependencies {
+              implementation 'com.arthenica:smart-exception-java:0.2.1'
           }
           EOF
 
