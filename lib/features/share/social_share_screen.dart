@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -46,8 +45,11 @@ class SocialShareScreen extends StatelessWidget {
           final p = platforms[i - 1];
           return _Tile(icon: p.icon, color: p.color, label: p.name,
             onTap: () async {
-              if (files.isNotEmpty) await Share.shareXFiles([XFile(files.first)], subject: 'CutStory');
-              else await launchUrl(Uri.parse(p.url), mode: LaunchMode.externalApplication);
+              if (files.isNotEmpty) {
+                await Share.shareXFiles([XFile(files.first)], subject: 'CutStory');
+              } else {
+                await launchUrl(Uri.parse(p.url), mode: LaunchMode.externalApplication);
+              }
             });
         },
       ),
