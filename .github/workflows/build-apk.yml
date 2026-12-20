@@ -78,6 +78,7 @@ jobs:
           app.write_text(text)
           print("Configured AGP 8.6.1, Gradle 8.7, compileSdk 35 and targetSdk 35")
           PY
+          sed -i '/^[[:space:]]*android[[:space:]]*{/a\    ndkVersion "28.2.13676358"' android/app/build.gradle
           set +o pipefail
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
           set -o pipefail
