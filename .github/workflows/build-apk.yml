@@ -15,6 +15,11 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          # Resolve the branch ref instead of the event's raw object ID.
+          # This avoids checkout failures when the event SHA cannot be fetched directly.
+          ref: refs/heads/main
+          fetch-depth: 0
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
