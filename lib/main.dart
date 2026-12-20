@@ -11,6 +11,7 @@ class AppState extends ChangeNotifier {
   Locale _locale = const Locale('en');
   bool _dark = true;
   bool _watermarkEnabled = true;
+  int _preferenceRevision = 0;
 
   ThemeOption get theme => _theme;
   Locale get locale => _locale;
@@ -18,22 +19,24 @@ class AppState extends ChangeNotifier {
   bool get watermarkEnabled => _watermarkEnabled;
 
   Future<void> loadPreferences() async {
+    final revisionAtStart = _preferenceRevision;
     try {
       final prefs = await SharedPreferences.getInstance();
-      _locale = Locale(prefs.getString('language') ?? 'en');
+      if (revisionAtStart != _preferenceRevision) return;
+      final language = prefs.getString('language') ?? 'en';
+      _locale = Locale(language);
       _theme = AppColors.byId(prefs.getString('theme_id') ?? 'sunset');
       _dark = prefs.getBool('dark_mode') ?? true;
       _watermarkEnabled = prefs.getBool('watermark') ?? true;
       notifyListeners();
     } catch (error, stackTrace) {
-      // Preferences are optional. A storage/plugin failure must never prevent
-      // the first frame from rendering or crash application startup.
       debugPrint('CutStory: failed to load preferences: $error');
       debugPrintStack(stackTrace: stackTrace);
     }
   }
 
   Future<void> setLocale(Locale l) async {
+    _preferenceRevision++;
     _locale = l;
     notifyListeners();
     try {
@@ -81,16 +84,11 @@ class AppState extends ChangeNotifier {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final appState = AppState();
-
-  // Render the Flutter UI immediately. Loading preferences before runApp()
-  // leaves Android's native Flutter splash screen visible indefinitely if the
-  // platform storage plugin stalls or throws during initialization.
   runApp(
     ChangeNotifierProvider.value(
       value: appState,
       child: const CutStoryApp(),
     ),
   );
-
   unawaited(appState.loadPreferences());
 }
