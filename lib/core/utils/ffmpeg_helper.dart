@@ -5,7 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import '../constants/app_constants.dart';
 
 class FfmpegHelper {
-  static Future<Directory> _outputDir() async {
+  static Future<Directory> outputDirectory() async {
     final ext = await getExternalStorageDirectory();
     if (ext == null) {
       throw Exception('External storage is unavailable');
@@ -14,6 +14,8 @@ class FfmpegHelper {
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir;
   }
+
+  static Future<Directory> _outputDir() => outputDirectory();
 
   static String _scale(String q) {
     switch (q) {
@@ -49,13 +51,9 @@ class FfmpegHelper {
     if (!ReturnCode.isSuccess(rc)) {
       throw Exception('FFmpeg split failed: ${await session.getFailStackTrace()}');
     }
-    final files = dir
-        .listSync()
-        .whereType<File>()
+    final files = dir.listSync().whereType<File>()
         .where((f) => f.uri.pathSegments.last.startsWith(prefix))
-        .map((f) => f.path)
-        .toList()
-      ..sort();
+        .map((f) => f.path).toList()..sort();
     if (files.isEmpty) throw Exception('FFmpeg produced no segments');
     return files;
   }
@@ -81,30 +79,22 @@ class FfmpegHelper {
     return out;
   }
 
-  static Future<String> merge({
-    required List<String> inputs,
-  }) async {
-    if (inputs.length < 2) {
-      throw ArgumentError('Select at least two videos');
-    }
+  static Future<String> merge({required List<String> inputs}) async {
+    if (inputs.length < 2) throw ArgumentError('Select at least two videos');
     final dir = await _outputDir();
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final listFile = File('${dir.path}/merge_list_$stamp.txt');
     final output = '${dir.path}/merged_$stamp.mp4';
-    String quote(String path) =>
-        path.replaceAll("'", "'\\''");
+    String quote(String path) => path.replaceAll("'", "'\\''");
     await listFile.writeAsString(
-      inputs.map((path) => "file '${quote(path)}'").join('\n'),
-    );
+        inputs.map((path) => "file '${quote(path)}'").join('\n'));
     try {
       var session = await FFmpegKit.execute(
-        '-y -f concat -safe 0 -i "${listFile.path}" -c copy "$output"',
-      );
+          '-y -f concat -safe 0 -i "${listFile.path}" -c copy "$output"');
       if (!ReturnCode.isSuccess(await session.getReturnCode())) {
         session = await FFmpegKit.execute(
-          '-y -f concat -safe 0 -i "${listFile.path}" '
-          '-c:v libx264 -c:a aac "$output"',
-        );
+            '-y -f concat -safe 0 -i "${listFile.path}" '
+            '-c:v libx264 -c:a aac "$output"');
       }
       if (!ReturnCode.isSuccess(await session.getReturnCode())) {
         throw Exception('FFmpeg merge failed: ${await session.getFailStackTrace()}');
