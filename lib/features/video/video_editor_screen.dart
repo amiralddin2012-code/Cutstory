@@ -39,51 +39,63 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
   }
 
   Future<void> _pick() async {
-    final res = await FilePicker.platform.pickFiles(
-      type: FileType.video,
-      allowMultiple: widget.mode == EditorMode.merge,
-    );
-    if (res == null) return;
-    final selected = res.files
-        .where((f) => f.path != null)
-        .map((f) => File(f.path!))
-        .toList();
-    if (selected.isEmpty) return;
-    if (widget.mode == EditorMode.merge && selected.length < 2) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Select at least two videos to merge')),
-        );
-      }
-      return;
-    }
-
-    final controller = VideoPlayerController.file(selected.first);
     try {
-      await controller.initialize();
-    } catch (_) {
-      await controller.dispose();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to preview the selected video')),
-        );
+      // FilePicker uses Android's system document picker (Storage Access
+      // Framework), so it can grant access to the selected video without
+      // requiring broad storage permission.
+      final res = await FilePicker.platform.pickFiles(
+        type: FileType.video,
+        allowMultiple: widget.mode == EditorMode.merge,
+        withData: false,
+      );
+      if (res == null) return;
+      final selected = res.files
+          .where((f) => f.path != null)
+          .map((f) => File(f.path!))
+          .toList();
+      if (selected.isEmpty) {
+        _showPickerMessage('The selected video could not be accessed. Please choose another file.');
+        return;
       }
-      return;
+      if (widget.mode == EditorMode.merge && selected.length < 2) {
+        _showPickerMessage('Select at least two videos to merge');
+        return;
+      }
+
+      final controller = VideoPlayerController.file(selected.first);
+      try {
+        await controller.initialize();
+      } catch (error) {
+        await controller.dispose();
+        _showPickerMessage('Unable to preview the selected video: $error');
+        return;
+      }
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      await _controller?.dispose();
+      setState(() {
+        _videos = selected;
+        _video = selected.first;
+        _controller = controller;
+        _outputs.clear();
+        _videoDuration = controller.value.duration;
+        _trimStart = Duration.zero;
+        _trimEnd = controller.value.duration;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('CutStory video picker failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      _showPickerMessage('Could not open the video picker. Please try again. Details: $error');
     }
-    if (!mounted) {
-      await controller.dispose();
-      return;
-    }
-    await _controller?.dispose();
-    setState(() {
-      _videos = selected;
-      _video = selected.first;
-      _controller = controller;
-      _outputs.clear();
-      _videoDuration = controller.value.duration;
-      _trimStart = Duration.zero;
-      _trimEnd = controller.value.duration;
-    });
+  }
+
+  void _showPickerMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 5)),
+    );
   }
 
   Future<void> _run() async {
