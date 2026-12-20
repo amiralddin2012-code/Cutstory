@@ -44,7 +44,22 @@ jobs:
         run: flutter create --platforms=android --org com.cutstory --project-name cutstory --no-pub .
 
       - name: Configure Android minimum SDK
-        run: sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/app/build.gradle")
+          content = path.read_text()
+          updated, count = re.subn(
+              r"(?m)^(\s*minSdk(?:Version)?\s+).*$",
+              r"\g<1>24",
+              content,
+          )
+          if count == 0:
+              raise SystemExit("Could not locate minSdk setting in android/app/build.gradle")
+          path.write_text(updated)
+          print(f"Configured minSdk 24 in {count} Gradle setting(s)")
+          PY
 
       - name: Resolve dependencies
         run: flutter pub get
