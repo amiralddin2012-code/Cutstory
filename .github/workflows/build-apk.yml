@@ -58,7 +58,7 @@ jobs:
           text = settings.read_text()
           text, n = re.subn(
               r"(id\s+['\"]com\.android\.application['\"]\s+version\s+['\"])[^'\"]+(['\"])",
-              r"\g<1>8.6.1\\2", text)
+              r"\g<1>8.6.1\2", text)
           if n == 0:
               raise SystemExit("Could not upgrade Android Gradle Plugin in settings.gradle")
           settings.write_text(text)
