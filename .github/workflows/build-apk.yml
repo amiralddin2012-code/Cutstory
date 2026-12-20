@@ -49,15 +49,35 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
-      # Informational lints are reported but do not block tests/build.
+      # The original FFmpegKit binaries were removed from Maven Central.
+      # Keep the existing Dart API, redirect its retired native coordinate to
+      # the maintained HTTPS-GPL artifact. GPL is required by the app's libx264
+      # encoding commands; the replacement only publishes 64-bit Android ABIs.
+      - name: Use maintained FFmpegKit native artifact
+        run: |
+          cat >> android/build.gradle <<'EOF'
+
+          allprojects {
+              configurations.configureEach {
+                  resolutionStrategy.eachDependency { details ->
+                      if (details.requested.group == 'com.arthenica' &&
+                          details.requested.name == 'ffmpeg-kit-https') {
+                          details.useTarget('dev.ffmpegkit-maintained:ffmpeg-kit-https-gpl:8.1.7')
+                          details.because('Replace retired FFmpegKit binaries with maintained GPL build required by libx264.')
+                      }
+                  }
+              }
+          }
+          EOF
+
       - name: Static analysis
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Run tests
         run: flutter test
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build release APK (64-bit Android)
+        run: flutter build apk --release --target-platform android-arm64,android-x64
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
