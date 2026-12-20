@@ -44,7 +44,12 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
       // Framework), so it can grant access to the selected video without
       // requiring broad storage permission.
       final res = await FilePicker.platform.pickFiles(
-        type: FileType.video,
+        // Use the plugin's custom-extension route instead of its dedicated
+        // "video" method, which is not implemented by some Android builds.
+        type: FileType.custom,
+        allowedExtensions: const [
+          'mp4', 'm4v', 'mov', 'mkv', 'webm', '3gp', 'avi', 'mpeg', 'mpg',
+        ],
         allowMultiple: widget.mode == EditorMode.merge,
         withData: false,
       );
