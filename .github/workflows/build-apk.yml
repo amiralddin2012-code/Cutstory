@@ -57,15 +57,15 @@ jobs:
           settings = Path("android/settings.gradle")
           text = settings.read_text()
           text, n = re.subn(
-              r"(id\\s+['\"]com\\.android\\.application['\"]\\s+version\\s+['\"])[^'\"]+(['\"])",
-              r"\\g<1>8.6.1\\2", text)
+              r"(id\s+['\"]com\.android\.application['\"]\s+version\s+['\"])[^'\"]+(['\"])",
+              r"\g<1>8.6.1\\2", text)
           if n == 0:
               raise SystemExit("Could not upgrade Android Gradle Plugin in settings.gradle")
           settings.write_text(text)
 
           wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
           text = wrapper.read_text()
-          text, n = re.subn(r"gradle-[0-9.]+-(?:all|bin)\\.zip",
+          text, n = re.subn(r"gradle-[0-9.]+-(?:all|bin)\.zip",
                             "gradle-8.7-all.zip", text)
           if n == 0:
               raise SystemExit("Could not upgrade Gradle wrapper to 8.7")
@@ -73,8 +73,8 @@ jobs:
 
           app = Path("android/app/build.gradle")
           text = app.read_text()
-          text = re.sub(r"(?m)^(\\s*compileSdkVersion\\s+).*$", r"\\g<1>35", text)
-          text = re.sub(r"(?m)^(\\s*targetSdkVersion\\s+).*$", r"\\g<1>35", text)
+          text = re.sub(r"(?m)^(\s*compileSdkVersion\s+).*$", r"\g<1>35", text)
+          text = re.sub(r"(?m)^(\s*targetSdkVersion\s+).*$", r"\g<1>35", text)
           app.write_text(text)
           print("Configured AGP 8.6.1, Gradle 8.7, compileSdk 35 and targetSdk 35")
           PY
