@@ -47,6 +47,39 @@ jobs:
       - name: Generate Android platform project
         run: flutter create --platforms=android --org com.cutstory --project-name cutstory --no-pub .
 
+      - name: Configure Android 15 and 16 KB page-size support
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          settings = Path("android/settings.gradle")
+          text = settings.read_text()
+          text, n = re.subn(
+              r"(id\\s+['\"]com\\.android\\.application['\"]\\s+version\\s+['\"])[^'\"]+(['\"])",
+              r"\\g<1>8.6.1\\2", text)
+          if n == 0:
+              raise SystemExit("Could not upgrade Android Gradle Plugin in settings.gradle")
+          settings.write_text(text)
+
+          wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
+          text = wrapper.read_text()
+          text, n = re.subn(r"gradle-[0-9.]+-(?:all|bin)\\.zip",
+                            "gradle-8.7-all.zip", text)
+          if n == 0:
+              raise SystemExit("Could not upgrade Gradle wrapper to 8.7")
+          wrapper.write_text(text)
+
+          app = Path("android/app/build.gradle")
+          text = app.read_text()
+          text = re.sub(r"(?m)^(\\s*compileSdkVersion\\s+).*$", r"\\g<1>35", text)
+          text = re.sub(r"(?m)^(\\s*targetSdkVersion\\s+).*$", r"\\g<1>35", text)
+          app.write_text(text)
+          print("Configured AGP 8.6.1, Gradle 8.7, compileSdk 35 and targetSdk 35")
+          PY
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Configure Android minimum SDK
         run: |
           python3 - <<'PY'
@@ -97,6 +130,28 @@ jobs:
 
       - name: Build release APK (64-bit Android)
         run: flutter build apk --release --target-platform android-arm64,android-x64
+
+      - name: Align native libraries for 16 KB Android pages and verify APK signature
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="${ANDROID_HOME}/build-tools/35.0.0"
+          INPUT="build/app/outputs/flutter-apk/app-release.apk"
+          ALIGNED="build/app/outputs/flutter-apk/app-release-aligned.apk"
+          KEYSTORE="${HOME}/.android/debug.keystore"
+          mkdir -p "${HOME}/.android"
+          if [ ! -f "${KEYSTORE}" ]; then
+            keytool -genkeypair -v -keystore "${KEYSTORE}" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          "${BUILD_TOOLS}/zipalign" -P 16 -f 4 "${INPUT}" "${ALIGNED}"
+          "${BUILD_TOOLS}/apksigner" sign \
+            --ks "${KEYSTORE}" --ks-pass pass:android --key-pass pass:android \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out "${INPUT}" "${ALIGNED}"
+          "${BUILD_TOOLS}/zipalign" -c -P 16 4 "${INPUT}"
+          "${BUILD_TOOLS}/apksigner" verify --verbose --print-certs "${INPUT}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
