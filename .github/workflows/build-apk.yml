@@ -38,13 +38,14 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.19.2'
+          flutter-version: '3.22.3'
           channel: stable
           cache: true
 
       # Android platform scaffolding is absent from the source repository.
+      # --no-pub avoids resolving dependencies before Android setup is complete.
       - name: Generate Android platform project
-        run: flutter create --platforms=android --org com.cutstory --project-name cutstory .
+        run: flutter create --platforms=android --org com.cutstory --project-name cutstory --no-pub .
 
       - name: Configure Android minimum SDK
         run: sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle
