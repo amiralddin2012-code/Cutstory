@@ -13,6 +13,22 @@ import '../themes/theme_picker_screen.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  Future<void> _openExternal(BuildContext context, Uri uri) async {
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No compatible app or page could be opened.')),
+        );
+      }
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to open link: $error')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -30,9 +46,9 @@ class SettingsScreen extends StatelessWidget {
           value: state.watermarkEnabled, onChanged: (_) => state.toggleWatermark()),
         const Divider(height: 24),
         const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: DonateButton()),
-        _Row(icon: Icons.favorite_rounded, title: l.likeApp, onTap: () => launchUrl(Uri.parse('https://play.google.com/store/apps/details?id=com.pointtech.cutstory'), mode: LaunchMode.externalApplication)),
+        _Row(icon: Icons.favorite_rounded, title: l.likeApp, onTap: () => _openExternal(context, Uri.parse('https://play.google.com/store/apps/details?id=com.cutstory.cutstory'))),
         _Row(icon: Icons.mail_rounded, title: l.contactUs, subtitle: AppConstants.contactEmail,
-          onTap: () => launchUrl(Uri.parse('mailto:${AppConstants.contactEmail}'), mode: LaunchMode.externalApplication)),
+          onTap: () => _openExternal(context, Uri(scheme: 'mailto', path: AppConstants.contactEmail, queryParameters: {'subject': 'CutStory support'}))),
         _Row(icon: Icons.info_rounded, title: l.about, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen()))),
         const SizedBox(height: 32),
         const Center(child: Watermark()),
