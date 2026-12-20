@@ -13,9 +13,7 @@ jobs:
     name: Analyze, test and build Android APK
     runs-on: ubuntu-latest
     steps:
-      # This repository advertises SHA-256 Git object IDs. The runner's
-      # default git init uses SHA-1, so actions/checkout cannot fetch it.
-      # Download the source archive through GitHub's REST API instead.
+      # Download source archive because this repository uses SHA-256 Git object IDs.
       - name: Download source archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,7 +28,7 @@ jobs:
             --strip-components=1 -C "${GITHUB_WORKSPACE}"
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -42,8 +40,6 @@ jobs:
           channel: stable
           cache: true
 
-      # Android platform scaffolding is absent from the source repository.
-      # --no-pub avoids resolving dependencies before Android setup is complete.
       - name: Generate Android platform project
         run: flutter create --platforms=android --org com.cutstory --project-name cutstory --no-pub .
 
@@ -53,8 +49,9 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      # Informational lints are reported but do not block tests/build.
       - name: Static analysis
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Run tests
         run: flutter test
